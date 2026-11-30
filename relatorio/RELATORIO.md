@@ -1,0 +1,260 @@
+# Projeto Final da Disciplina — Relatório
+
+**Universidade Federal de Goiás — Instituto de Informática**
+Engenharia de Software — Implantação e Entrega de Software (INF0468) — 2026/2
+Professora: Sofia Larissa da Costa Paiva
+
+> **Situação:** relatório parcial — etapas 1, 2 e 3 concluídas. Atualizado em 30/11/2026.
+
+| Item | Informação |
+| --- | --- |
+| Grupo | Beatriz Menezes de Oliveira, Werberth Lins, Erick |
+| Projeto analisado | Hesperia — pacote `create-hesperia`, a CLI que cria projetos do framework |
+| Repositório do grupo | <https://github.com/beatrizmenezes2019/hesperia> |
+| Repositório de origem | <https://github.com/hesperia-js/hesperia> |
+| Commit da linha de base | `746644b` — versão 1.0.0-alpha.3 |
+| Tag da versão inicial | `v1.0.0` |
+| Ambiente de medição | Windows, Bun 1.4.5, VS Code com SonarQube for IDE |
+
+**Escopo da análise.** O pacote `create-hesperia` foi escolhido por ser um ponto crucial do
+projeto: é a porta de entrada do framework e grava arquivos diretamente na máquina de quem o usa.
+Foram lidos os quatro arquivos de `src/` — `cli.ts` (111 linhas), `creator.ts` (98),
+`templates/elysia.ts` (9) e `templates/frontend.ts` (15) — além da suíte de testes
+`tests/tooling/create-hesperia.test.ts`.
+
+---
+
+## Etapa 1 — Projeto no GitHub e tag de versão
+
+O projeto já possuía uma primeira versão, desenvolvida por um integrante do grupo. Foi criado um
+fork público sob a conta do grupo, copiando apenas o branch `main` para manter o repositório
+legível, e nele foi publicada a tag `v1.0.0` apontando para o commit `746644b`. A tag marca o
+código intocado, antes de qualquer alteração, e é a referência da comparação da etapa 7.
+
+---
+
+## Etapa 2 — Leitura de código e dívida técnica
+
+**Técnica aplicada: leitura baseada em checklist (CBR).** A escolha se justifica pelo tamanho do
+módulo e pelo número de revisores: um checklist é sistemático, cobre o código por inteiro e é
+viável para um revisor. Sua limitação conhecida é depender da abrangência da lista, motivo pelo
+qual os itens foram escritos a partir dos temas da disciplina — coesão, acoplamento, duplicação,
+tratamento de erros e testabilidade. Dos nove itens verificados, sete apontaram problemas.
+
+| Item | Pergunta de verificação | Resultado | Achados |
+| :---: | --- | :---: | :---: |
+| C1 | Os nomes expressam a intenção? | Atende | — |
+| C2 | Cada função é curta e tem uma responsabilidade? | Não atende | D1, D3 |
+| C3 | O código está livre de duplicação? | Não atende | D2, D3, D7 |
+| C4 | As dependências são explícitas e fracas? | Não atende | D4, D5 |
+| C5 | Os valores fixos estão centralizados? | Não atende | D2, D6 |
+| C6 | Erros deixam estado consistente e mensagem útil? | Não atende | B1, B2, B4 |
+| C7 | Entradas-limite são tratadas? | Não atende | B3, B4 |
+| C8 | Arquivos do usuário ficam protegidos contra sobrescrita? | Atende | — |
+| C9 | O código é testável e a cobertura é medida? | Não atende | D5, D8 |
+
+Foram identificados **8 itens de dívida técnica (D)** e **4 grupos de defeitos (B)**. A distinção é
+deliberada: dívida técnica se resolve por refatoração, que preserva o comportamento observável,
+enquanto defeito exige correção que muda o comportamento. Por isso os itens B ficam fora dos pull
+requests de refatoração da etapa 5.
+
+### Dívida técnica identificada
+
+| ID | Problema e evidência | Local | Prioridade | Tratamento |
+| :---: | --- | --- | :---: | --- |
+| D1 | `parseArguments` valida opções e destino no mesmo laço: 46 linhas, complexidade ciclomática 12 | `cli.ts` 18–63 | Alta | Extract Function |
+| D2 | Opções de host repetidas em quatro lugares: tipo, validação, mensagens e menu | `creator.ts` 8; `cli.ts` 10, 35–39, 74–82 | Alta | Fonte única em constante |
+| D3 | `writeProject` monta a lista e grava os arquivos, com dois laços quase iguais | `creator.ts` 43–80 | Alta | Extract Function |
+| D5 | `Bun.spawn` chamado direto; o teste precisa substituir a função global | `creator.ts` 87; teste 312–321 | Média | Injeção de dependência |
+| D8 | `cli.ts` fica fora da cobertura, porque roda em subprocesso nos testes | teste 45–57 | Média | Testar as funções diretamente |
+| D4 | Lista fixa dos arquivos com placeholder; um modelo novo pode ser esquecido | `creator.ts` 17 | Baixa | Declarar junto do modelo |
+| D6 | Versões fixas repetidas nos dois `package.json` dos modelos | `templates/*/package.json` | Baixa | Gerar na publicação |
+| D7 | Criação e limpeza de pasta temporária repetidas nos 8 testes | arquivo de teste | Baixa | Extract Function |
+
+### Defeitos reproduzidos
+
+Os quatro defeitos abaixo foram reproduzidos em cópia temporária do projeto, no Windows com Bun
+1.4.5 e no Linux com Bun 1.4.4, com resultados idênticos.
+
+| ID | Defeito observado | Local | Prioridade |
+| :---: | --- | --- | :---: |
+| B2 | Uma falha no meio da escrita deixa o destino parcialmente preenchido, e a nova tentativa é recusada com *Destination must be empty*: o usuário fica sem saída, a não ser apagar a pasta à mão | `creator.ts` 62–79 | Alta |
+| B1 | Ctrl+C ou Ctrl+D no menu de integração deixa uma pasta vazia no disco, porque o destino é criado antes da pergunta | `cli.ts` 93–94 | Média |
+| B3 | Acentos viram hífen na normalização do nome: *Gestão de Ações* gera o pacote `gest-o-de-a-es` | `creator.ts` 19–27 | Média |
+| B4 | `--help` é tratado como opção desconhecida; um destino que já é arquivo mostra o erro cru `EEXIST`; `--host` repetido é aceito sem aviso | `cli.ts`; `creator.ts` 33 | Baixa |
+
+### Evidências da etapa 2
+
+![Suíte de testes e cobertura](../evidencias/etapa2/01-testes-cobertura.png)
+
+*Figura 1 — Suíte de testes do creator: 8 aprovados, 0 falhas. A cobertura de `creator.ts` é de
+74,07% de linhas e 75,00% de funções. As linhas 57–58 e 83–96 constam como não cobertas mesmo
+sendo exercitadas, o que evidencia D8.*
+
+![Defeito B1](../evidencias/etapa2/04-B1-cancelamento.png)
+
+*Figura 2 — Defeito B1: após Ctrl+C no menu, `Test-Path` responde `True` e a contagem de itens é
+`0`, ou seja, a pasta foi criada e ficou vazia.*
+
+![Defeito B3](../evidencias/etapa2/02-B3-acentos.png)
+
+*Figura 3 — Defeito B3: o destino "Gestão de Ações" gera o pacote `gest-o-de-a-es`.*
+
+![Defeito B4](../evidencias/etapa2/03-B4-opcoes.png)
+
+*Figura 4 — Defeito B4: `--help` recusado como opção desconhecida e `--host` repetido aceito sem
+aviso.*
+
+---
+
+## Etapa 3 — Análise estática: linha de base
+
+**Ferramenta: SonarQube for IDE**, extensão da SonarSource para o VS Code, que aplica as regras do
+SonarQube localmente. A opção pela análise local, e não pelo SonarQube Cloud, teve duas razões
+técnicas: a análise automática da nuvem declara não suportar monorepos, e este repositório é um
+monorepo; e ela não pode conviver com uma análise do Sonar dentro da pipeline, sob pena de falhar
+o build, o que restringiria a etapa 4.
+
+A análise apontou **5 problemas, todos de manutenibilidade**, sendo 1 em `cli.ts` e 4 em
+`creator.ts`. **Nenhum bug e nenhuma vulnerabilidade.**
+
+| Regra | Problema apontado | Local | Item |
+| --- | --- | --- | :---: |
+| `typescript:S3776` | Complexidade cognitiva 19, acima do limite de 15, em `parseArguments` | `cli.ts` Ln 18 | D1 |
+| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 65 | D3 |
+| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 70 | D3 |
+| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 72 | D3 |
+| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 77 | D3 |
+
+**Convergência entre inspeção humana e análise automática.** A ferramenta apontou, por conta
+própria, exatamente as duas funções que a leitura por checklist já havia destacado:
+`parseArguments`, de D1, e `writeProject`, de D3, onde estão as quatro ocorrências de `await`. Os
+dois métodos, aplicados de forma independente, convergiram para o mesmo diagnóstico.
+
+**Decisão registrada sobre a regra S9382.** As quatro ocorrências não serão corrigidas
+automaticamente. A regra sugere paralelizar as escritas com `Promise.all`, mas as flags `wx` e
+`COPYFILE_EXCL` fazem a gravação falhar quando o arquivo já existe, e é a execução sequencial que
+limita quantos arquivos são criados antes do erro. Em paralelo, todos começariam, e o estado
+parcial descrito em B2 ficaria maior. O apontamento da ferramenta é válido quanto à eficiência,
+mas aplicá-lo pioraria a robustez: a decisão cabe a quem leu o código.
+
+### Complexidade por função
+
+A tabela abaixo foi medida à parte, com a regra `complexity` do ESLint 10.1.0 sobre o JavaScript
+transpilado, e confirma D1 por uma segunda métrica. Complexidade cognitiva e ciclomática medem
+coisas diferentes — a primeira pesa o aninhamento, a segunda conta caminhos independentes — e
+ambas apontam a mesma função.
+
+| Função | Arquivo | Intervalo | Tamanho | Complexidade |
+| --- | --- | :---: | :---: | :---: |
+| **`parseArguments`** | `cli.ts` | 18–63 | 46 | **12** |
+| `chooseHostIntegration` | `cli.ts` | 65–89 | 25 | 7 |
+| **`writeProject`** | `creator.ts` | 43–80 | 38 | 6 |
+| `installDependencies` | `creator.ts` | 83–98 | 16 | 2 |
+| `prepareProject` | `creator.ts` | 30–40 | 11 | 2 |
+| `packageNameFor` | `creator.ts` | 19–27 | 9 | 2 |
+
+### Evidências da etapa 3
+
+![Linha de base da análise estática](../evidencias/etapa3/01-sonarqube-baseline.png)
+
+*Figura 5 — Linha de base da análise estática no commit `746644b`: os cinco problemas, com regra,
+arquivo e linha, e a descrição da regra S3776. No código, os marcadores numerados mostram os
+pontos que somam a complexidade cognitiva.*
+
+![Regra S9382](../evidencias/etapa3/02-regra-S9382.png)
+
+*Figura 6 — Regra S9382 e a primeira das quatro ocorrências, na linha 65 de `creator.ts`.*
+
+---
+
+## Etapa 7 — Base da comparação final
+
+A coluna **Antes** está fechada e guardada no repositório, em `evidencias/`. A coluna **Depois**
+será preenchida após o merge dos pull requests da etapa 5, repetindo as mesmas ferramentas sobre
+os mesmos arquivos e com a mesma versão do Bun, para que a comparação seja legítima.
+
+| Métrica | Fonte | Antes (`746644b`) | Depois |
+| --- | --- | :---: | :---: |
+| Problemas apontados (total) | SonarQube for IDE | 5 | |
+| S3776 — complexidade cognitiva | SonarQube for IDE | 1 | |
+| S9382 — `await` em laço | SonarQube for IDE | 4 | |
+| Bugs e vulnerabilidades | SonarQube for IDE | 0 | |
+| Complexidade cognitiva de `parseArguments` | SonarQube for IDE | 19 (limite 15) | |
+| Maior complexidade ciclomática por função | ESLint 10.1.0 | 12 | |
+| Testes aprovados / falhos | Bun 1.4.5 | 8 / 0 | |
+| Cobertura de linhas, `creator.ts` | Bun 1.4.5 | 74,07% | |
+| Cobertura de funções, `creator.ts` | Bun 1.4.5 | 75,00% | |
+
+Ressalva metodológica: extrair funções tende a aumentar o número de linhas e a soma das
+complexidades, ainda que reduza a complexidade de cada função. A comparação deve olhar a
+complexidade por função e a contagem de problemas, não o total de linhas.
+
+---
+
+## Etapa 4 — Pipeline de CI/CD
+
+> Responsável: **Werberth**. Preencher com a sequência de comandos da pipeline, a justificativa de
+> cada etapa e a escolha entre entrega contínua e implantação contínua, com print de uma execução.
+
+---
+
+## Etapas 5 e 6 — Refatoração e execução da pipeline
+
+> Responsável: **Erick**. Preencher com um item por pull request, nomeando a técnica de
+> refatoração aplicada, o problema que ela resolve e o resultado da pipeline naquele PR.
+>
+> Alvo prioritário: D1, D2 e D3. Ver a decisão registrada sobre a regra S9382 na etapa 3 antes de
+> mexer nos `await` de `writeProject`.
+
+---
+
+## Etapa 8 — Tag da versão final
+
+> Responsável: **Werberth**. Preencher com a tag `v2.0.0` e a data, após todos os merges.
+
+---
+
+## Próximas etapas
+
+| Etapa | O que falta | Responsável | Situação |
+| :---: | --- | --- | --- |
+| 1 | Repositório público e tag `v1.0.0` | Beatriz | Concluída |
+| 2 | Leitura de código e dívida técnica | Beatriz | Concluída |
+| 3 | Análise estática inicial | Beatriz | Concluída |
+| 4 | Pipeline de CI/CD executada a cada commit, com testes e subida da aplicação, e a justificativa da sequência de comandos e do método escolhido entre entrega e implantação contínua | Werberth | Pendente |
+| 5 | Pull requests de refatoração, um por técnica, começando por D1, D2 e D3, cada um identificando a técnica aplicada | Erick | Pendente |
+| 6 | Execução da pipeline a cada pull request | Erick e Werberth | Pendente |
+| 7 | Nova análise estática e comparação com a linha de base acima | Beatriz | Aguarda a etapa 5 |
+| 8 | Tag `v2.0.0` após todas as alterações | Werberth | Aguarda a etapa 5 |
+
+**Ordem de execução.** As etapas restantes formam uma fila: a pipeline da etapa 4 precisa existir
+antes dos pull requests da etapa 5, porque a etapa 6 exige que ela seja executada a cada PR; a
+etapa 7 só pode ser medida depois dos merges; e a tag da etapa 8 encerra o ciclo. A linha de base
+já está congelada na tag `v1.0.0` e nas evidências.
+
+---
+
+## Declaração de uso de ferramentas de IA
+
+Houve uso de assistente de IA no apoio à leitura do código, na reprodução dos defeitos, na
+organização das evidências e na redação deste relatório. Todos os resultados apresentados foram
+executados e conferidos pelos integrantes do grupo, em suas máquinas, e as imagens reproduzem
+essas execuções; os commits registram a coautoria no histórico. A declaração atende ao Guia de
+Integridade Acadêmica da UFG e à política de contribuição assistida por IA do próprio projeto, no
+arquivo `AI_POLICY.md`.
+
+---
+
+## Como atualizar este relatório
+
+Cada um edita a seção da sua etapa e abre um pull request, como no resto do projeto.
+
+- As imagens ficam em `evidencias/etapa<N>/`, e cada pasta tem um `00-indice.md` descrevendo o que
+  cada print mostra. Para acrescentar uma figura, salve o arquivo na pasta da etapa, cite-a aqui
+  com `![descrição](../evidencias/etapa<N>/arquivo.png)` e escreva a legenda em itálico logo
+  abaixo, seguindo a numeração das figuras.
+- Ao preencher a coluna **Depois** da etapa 7, use as mesmas ferramentas e a mesma versão do Bun
+  das medições de antes, senão a comparação perde o sentido.
+- Ao concluir uma etapa, atualize também a linha correspondente na tabela "Próximas etapas" e a
+  data no topo do arquivo.
