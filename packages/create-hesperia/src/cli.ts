@@ -23,14 +23,17 @@ function parseHostOption(value: string | undefined): HostIntegration {
     throw new Error(`Option --host requires a value: choose "elysia" or "none".\n${usage}`);
   }
 
- if (!isHostIntegration(value)) {
+  if (!isHostIntegration(value)) {
     throw new Error(`Unknown host integration "${value}". Choose ${hostChoicesLabel}.\n${usage}`);
   }
 
   return value;
 }
 
-function parseDestinationArgument(argument: string, currentDestination: string | undefined): string {
+function parseDestinationArgument(
+  argument: string,
+  currentDestination: string | undefined,
+): string {
   if (argument.startsWith("-")) {
     throw new Error(`Unknown option: ${argument}\n${usage}`);
   }
