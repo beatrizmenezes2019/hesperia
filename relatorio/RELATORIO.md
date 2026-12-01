@@ -330,30 +330,6 @@ alteração na suíte: a evidência de que o comportamento externo foi preservad
 
 ---
 
-## Etapa 7 — Base da comparação final
-
-A coluna **Antes** está fechada e guardada no repositório, em `evidencias/`. A coluna **Depois**
-será preenchida após o merge dos pull requests da etapa 5, repetindo as mesmas ferramentas sobre
-os mesmos arquivos e com a mesma versão do Bun, para que a comparação seja legítima.
-
-| Métrica                                    | Fonte             | Antes (`746644b`) | Depois |
-| ------------------------------------------ | ----------------- | :---------------: | :----: |
-| Problemas apontados (total)                | SonarQube for IDE |         5         |        |
-| S3776 — complexidade cognitiva             | SonarQube for IDE |         1         |        |
-| S9382 — `await` em laço                    | SonarQube for IDE |         4         |        |
-| Bugs e vulnerabilidades                    | SonarQube for IDE |         0         |        |
-| Complexidade cognitiva de `parseArguments` | SonarQube for IDE |  19 (limite 15)   |        |
-| Maior complexidade ciclomática por função  | ESLint 10.1.0     |        12         |        |
-| Testes aprovados / falhos                  | Bun 1.4.5         |       8 / 0       |        |
-| Cobertura de linhas, `creator.ts`          | Bun 1.4.5         |      74,07%       |        |
-| Cobertura de funções, `creator.ts`         | Bun 1.4.5         |      75,00%       |        |
-
-Ressalva metodológica: extrair funções tende a aumentar o número de linhas e a soma das
-complexidades, ainda que reduza a complexidade de cada função. A comparação deve olhar a
-complexidade por função e a contagem de problemas, não o total de linhas.
-
----
-
 ## Etapa 8 — Tag da versão final
 
 > Responsável: **Werberth**. Preencher com a tag `v2.0.0` e a data, após todos os merges.
