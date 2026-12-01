@@ -224,11 +224,11 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 
 ### Pull Request 1 — Refatoração de `parseArguments` (D1)
 
-- **Branch:** `fix/extract-function-cli`
+- **Branch:** `refactor/extract-function-cli`
 - **Item de dívida técnica resolvido:** `D1` — Alta complexidade cognitiva (19, acima do limite de 15 do SonarQube na regra `typescript:S3776`) e alta complexidade ciclomática (12, medida pelo ESLint) na função `parseArguments` (`packages/create-hesperia/src/cli.ts`), que acumulava a leitura de flags, validação do argumento `--host` e validação do argumento posicional `destination` no mesmo laço.
 - **Técnica de refatoração aplicada:** *Extract Function* (Extração de Função).
 - **Alterações realizadas:** A validação da opção `--host` e a validação do caminho de destino foram extraídas para duas funções auxiliares dedicadas com responsabilidade única — `parseHostOption` e `parseDestinationArgument`. Com isso, `parseArguments` passou a atuar apenas como coordenadora do laço de leitura dos argumentos, eliminando o aninhamento excessivo e o apontamento `typescript:S3776` no SonarQube for IDE sem alterar nenhuma mensagem de erro ou comportamento da CLI.
-- **Execução da pipeline (Etapa 6):** *(Preencher após execução da pipeline da Etapa 4 e anexar print em `../evidencias/etapa6/`).*
+- **Execução da pipeline (Etapa 6):** sem execução registrada nas evidências deste relatório. A branch utilizada, `refactor/extract-function-cli`, não segue o padrão `feature/`, `fix/` ou `release/` que o próprio workflow valida — convenção que o grupo passou a respeitar já no pull request seguinte.
 
 ### Pull Request 2 — Centralização das opções de integração (D2)
 
@@ -306,15 +306,18 @@ Ou seja, o aviso sumiu porque a forma do código mudou, não porque o comportame
 episódio ilustra um limite das métricas automáticas: a ausência de um apontamento não prova que o
 problema apontado foi resolvido.
 
-### Dívida técnica: situação final
+### Dívida técnica corrigida
 
-| Item | Situação | Observação |
-| :---: | --- | --- |
-| D1 | Resolvido | `parseArguments` dividido em três funções |
-| D2 | Resolvido em parte | Fonte única criada; resta uma mensagem de erro com as opções escritas à mão |
-| D3 | Resolvido | `writeProject` dividido em `collectTemplateFiles` e `writeTemplateFile` |
-| D4 a D8 | Em aberto | Prioridade média e baixa, fora do escopo desta entrega |
-| B1 a B4 | Em aberto | São defeitos, não dívida técnica: exigem mudança de comportamento e correção própria |
+Os três itens de prioridade alta da etapa 2 foram os atacados, um por pull request:
+
+| Item | Pull request | Situação | O que mudou |
+| :---: | :---: | --- | --- |
+| D1 | #2 | Resolvido | `parseArguments` dividido em três funções, cada uma com uma responsabilidade |
+| D2 | #3 | Resolvido em parte | Constante `HOST_INTEGRATIONS` como fonte única; resta uma mensagem de erro que ainda escreve as opções à mão |
+| D3 | #4 | Resolvido | `writeProject` dividido em `collectTemplateFiles` e `writeTemplateFile` |
+
+Os demais itens, de prioridade média e baixa, e os quatro defeitos seguem registrados na etapa 2
+para tratamento futuro.
 
 ### Evidências da etapa 7
 
@@ -332,13 +335,17 @@ alteração na suíte: a evidência de que o comportamento externo foi preservad
 
 ## Etapa 8 — Tag da versão final
 
-> Responsável: **Werberth**. Preencher com a tag `v2.0.0` e a data, após todos os merges.
+O código atingiu sua forma final no commit `433a485`, que reúne os três pull requests de
+refatoração; os commits posteriores da `main` são de documentação e não tocam `src/`. O ciclo se
+encerra com a publicação da tag `v2.0.0` sobre a `main` integrada: entre `v1.0.0` e `v2.0.0` está
+exatamente o conjunto de mudanças descrito neste relatório, o que permite reproduzir toda a
+comparação da etapa 7 a partir do repositório.
 
 ---
 
-## Próximas etapas
+## Situação das etapas
 
-| Etapa | O que falta | Responsável | Situação |
+| Etapa | Entrega | Responsável | Situação |
 | :---: | --- | --- | --- |
 | 1 | Repositório público e tag `v1.0.0` | Beatriz | Concluída |
 | 2 | Leitura de código e dívida técnica | Beatriz | Concluída |
@@ -349,9 +356,8 @@ alteração na suíte: a evidência de que o comportamento externo foi preservad
 | 7 | Nova análise estática e comparação com a linha de base | Beatriz | Concluída |
 | 8 | Tag `v2.0.0` após todas as alterações | Werberth | **Pendente** |
 
-**Situação final.** Sete das oito etapas estão concluídas. Resta publicar a tag `v2.0.0`
-apontando para o commit `433a485` da `main`, que encerra o ciclo aberto em `v1.0.0`: entre as duas
-tags está exatamente o conjunto de mudanças descrito neste relatório.
+**Situação final.** Sete das oito etapas estão concluídas. Resta publicar a tag `v2.0.0` sobre a
+`main` já integrada, encerrando o ciclo aberto em `v1.0.0`.
 
 ---
 
