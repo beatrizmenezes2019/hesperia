@@ -201,11 +201,32 @@ complexidade por função e a contagem de problemas, não o total de linhas.
 
 ## Etapas 5 e 6 — Refatoração e execução da pipeline
 
-> Responsável: **Erick**. Preencher com um item por pull request, nomeando a técnica de
-> refatoração aplicada, o problema que ela resolve e o resultado da pipeline naquele PR.
->
-> Alvo prioritário: D1, D2 e D3. Ver a decisão registrada sobre a regra S9382 na etapa 3 antes de
-> mexer nos `await` de `writeProject`.
+As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**, **D2** e **D3**) foram tratadas em pull requests separados no fork do grupo (`beatrizmenezes2019/hesperia`), cada um aplicando uma técnica específica de refatoração e preservando integralmente o comportamento observável da CLI e a suíte de testes existente (8 testes aprovados, 0 falhas). Em conformidade com a decisão registrada na etapa 3, nenhuma refatoração alterou a execução sequencial (`await` em laço) de `writeProject` referente à regra `typescript:S9382`.
+
+### Pull Request 1 — Refatoração de `parseArguments` (D1)
+
+* **Branch:** `fix/extract-function-cli`
+* **Item de dívida técnica resolvido:** `D1` — Alta complexidade cognitiva (19, acima do limite de 15 do SonarQube na regra `typescript:S3776`) e alta complexidade ciclomática (12, medida pelo ESLint) na função `parseArguments` (`packages/create-hesperia/src/cli.ts`), que acumulava a leitura de flags, validação do argumento `--host` e validação do argumento posicional `destination` no mesmo laço.
+* **Técnica de refatoração aplicada:** *Extract Function* (Extração de Função).
+* **Alterações realizadas:** A validação da opção `--host` e a validação do caminho de destino foram extraídas para duas funções auxiliares dedicadas com responsabilidade única — `parseHostOption` e `parseDestinationArgument`. Com isso, `parseArguments` passou a atuar apenas como coordenadora do laço de leitura dos argumentos, eliminando o aninhamento excessivo e o apontamento `typescript:S3776` no SonarQube for IDE sem alterar nenhuma mensagem de erro ou comportamento da CLI.
+* **Execução da pipeline (Etapa 6):** *(Preencher após execução da pipeline da Etapa 4 e anexar print em `../evidencias/etapa6/`).*
+
+### Pull Request 2 — Centralização das opções de integração (D2)
+
+* **Branch:** `fix/centralize-host-integrations`
+* **Item de dívida técnica resolvido:** `D2` — Duplicação dos literais mágicos `"elysia"` e `"none"` espalhados entre `packages/create-hesperia/src/creator.ts` e `packages/create-hesperia/src/cli.ts` (na definição do tipo `HostIntegration`, na validação da opção `--host` e nas mensagens de uso e erro).
+* **Técnica de refatoração aplicada:** *Replace Magic Literal* (Centralização em fonte única de verdade).
+* **Alterações realizadas:** Criada a constante imutável `HOST_INTEGRATIONS = ["elysia", "none"] as const` e a função de guarda de tipo `isHostIntegration` em `creator.ts`, derivando o tipo `HostIntegration` diretamente dessa constante. Em `cli.ts`, o texto de ajuda (`usage`), as mensagens de erro e a validação de entrada passaram a consumir `HOST_INTEGRATIONS` e `isHostIntegration` dinamicamente, eliminando a repetição manual de valores fixos.
+* **Execução da pipeline (Etapa 6):** *(Preencher após execução da pipeline da Etapa 4 e anexar print em `../evidencias/etapa6/`).*
+
+### Pull Request 3 — Refatoração de `writeProject` (D3)
+
+* **Branch:** `fix/extract-function-write-project`
+* **Item de dívida técnica resolvido:** `D3` — Baixa coesão e mistura de responsabilidades na função `writeProject` (`packages/create-hesperia/src/creator.ts`), que acumulava em um mesmo bloco a montagem da lista de arquivos dos templates (`frontend` e `elysia`), a criação recursiva de diretórios, a substituição de *placeholders* (`HESPERIA_PROJECT_NAME`) e a cópia binária dos arquivos estáticos.
+* **Técnica de refatoração aplicada:** *Extract Function* (Extração de Função).
+* **Alterações realizadas:** O fluxo interno de `writeProject` foi decomposto em duas funções auxiliares: `collectTemplateFiles`, responsável por resolver o mapa de arquivos conforme a integração selecionada, e `writeTemplateFile`, responsável por garantir o diretório de destino e gravar ou copiar cada arquivo individualmente mantendo as flags de proteção contra sobrescrita (`flag: "wx"` e `COPYFILE_EXCL`). Conforme definido na etapa 3, o laço sequencial em `writeProject` foi mantido deliberadamente para garantir o comportamento determinístico em caso de falha de escrita.
+* **Execução da pipeline (Etapa 6):** *(Preencher após execução da pipeline da Etapa 4 e anexar print em `../evidencias/etapa6/`).*
+
 
 ---
 
@@ -223,7 +244,7 @@ complexidade por função e a contagem de problemas, não o total de linhas.
 | 2 | Leitura de código e dívida técnica | Beatriz | Concluída |
 | 3 | Análise estática inicial | Beatriz | Concluída |
 | 4 | Pipeline de CI/CD executada a cada commit, com testes e subida da aplicação, e a justificativa da sequência de comandos e do método escolhido entre entrega e implantação contínua | Werberth | Pendente |
-| 5 | Pull requests de refatoração, um por técnica, começando por D1, D2 e D3, cada um identificando a técnica aplicada | Erick | Pendente |
+| 5 | Pull requests de refatoração, um por técnica, começando por D1, D2 e D3, cada um identificando a técnica aplicada | Erick | Concluída |
 | 6 | Execução da pipeline a cada pull request | Erick e Werberth | Pendente |
 | 7 | Nova análise estática e comparação com a linha de base acima | Beatriz | Aguarda a etapa 5 |
 | 8 | Tag `v2.0.0` após todas as alterações | Werberth | Aguarda a etapa 5 |
