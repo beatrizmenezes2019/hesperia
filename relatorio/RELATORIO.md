@@ -4,7 +4,7 @@
 Engenharia de Software — Implantação e Entrega de Software (INF0468) — 2026/2
 Professora: Sofia Larissa da Costa Paiva
 
-> **Situação:** relatório parcial — etapas 1, 2 e 3 concluídas. Atualizado em 30/11/2026.
+> **Situação:** relatório parcial — etapas 1, 2, 3 e 4 concluídas. Atualizado em 01/12/2026.
 
 | Item                    | Informação                                                                |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -194,8 +194,50 @@ complexidade por função e a contagem de problemas, não o total de linhas.
 
 ## Etapa 4 — Pipeline de CI/CD
 
-> Responsável: **Werberth**. Preencher com a sequência de comandos da pipeline, a justificativa de
-> cada etapa e a escolha entre entrega contínua e implantação contínua, com print de uma execução.
+O grupo reaproveitou a [pipeline do Hesperia no fork](../.github/workflows/ci.yml), executada pelo
+GitHub Actions. Ela dispara ao abrir, atualizar ou reabrir um PR para `main` ou `release/*`, em
+pushes para `main` e em pushes de tags `v*`. Assim, novos commits enviados a um PR aberto
+disparam nova verificação. A configuração não executa CI em branches sem PR aberto nem garante
+uma execução separada para cada commit quando vários são enviados em um único push.
+
+### Sequência de verificação
+
+1. Fazer checkout da revisão em teste e instalar as dependências com
+   `bun install --frozen-lockfile`. O setup fixa Node.js e Bun; o lockfile mantém a instalação
+   reproduzível.
+2. Executar `bun run build` para compilar os pacotes do workspace usados nas etapas seguintes.
+3. Executar, nesta ordem, `bun run typecheck`, `bun run lint` e `bun run fmt:check`. Essas
+   verificações barram problemas de tipos, lint e formatação antes das suítes mais demoradas.
+4. Empacotar e salvar o candidato quando selecionado, para testar os mesmos arquivos gerados na
+   pipeline. Executar os testes escolhidos conforme o impacto da alteração, incluindo
+   `bun test --timeout=60000 tests/package` e as suítes Golden com Playwright quando aplicáveis.
+   A verificação de `main` solicita o modo completo.
+5. Consolidar os resultados no job `Required`, que falha se a verificação não for aprovada.
+
+### Subida da aplicação e entrega contínua
+
+O job **Installed package candidate** testa os pacotes empacotados pela própria pipeline.
+O [teste da CLI](../tests/package/create-hesperia-installed.test.ts) gera um projeto com
+`create-hesperia`, inicia seu servidor de preview e verifica que a página responde com HTTP 200
+e HTML. Nas suítes **Golden**, o Playwright inicia um servidor local com `bun run serve`, espera
+`/health` responder e exercita aplicações de teste reais no navegador. A subida ocorre no runner
+do GitHub Actions, sem exposição pública.
+
+A estratégia adotada no trabalho foi **entrega contínua**: o CI gera o artefato
+`release-candidate` e testa os pacotes empacotados, sem publicar automaticamente a aplicação ou
+os pacotes como parte desta validação. O workflow de release do projeto original é separado.
+
+### Evidência da execução
+
+O [CI do PR #3 (D2), revisão `eee9ce1`, de 01/12/2026](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928)
+concluiu com sucesso no job final [Required](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142893969520).
+O job Installed package candidate passou em
+[Ubuntu](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142874840294)
+e [Windows](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142874840356).
+As seis combinações Golden de sistema operacional e navegador passaram, incluindo
+[Chromium no Ubuntu](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142875053663).
+
+O [CI do push para `main` após o merge do PR #4 (D3), revisão `433a485`](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46725177076) também concluiu com sucesso. Nesse push, passaram o job final Required, os testes do pacote instalado no Ubuntu e no Windows e as seis combinações Golden.
 
 ---
 
@@ -222,7 +264,7 @@ complexidade por função e a contagem de problemas, não o total de linhas.
 |   1   | Repositório público e tag `v1.0.0`                                                                                                                                                 | Beatriz          | Concluída         |
 |   2   | Leitura de código e dívida técnica                                                                                                                                                 | Beatriz          | Concluída         |
 |   3   | Análise estática inicial                                                                                                                                                           | Beatriz          | Concluída         |
-|   4   | Pipeline de CI/CD executada a cada commit, com testes e subida da aplicação, e a justificativa da sequência de comandos e do método escolhido entre entrega e implantação contínua | Werberth         | Pendente          |
+|   4   | Pipeline de CI/CD em PRs para `main` ou `release/*` e pushes para `main` e tags `v*`, com testes, subida da aplicação e justificativa da sequência de etapas e da entrega contínua | Werberth         | Concluída         |
 |   5   | Pull requests de refatoração, um por técnica, começando por D1, D2 e D3, cada um identificando a técnica aplicada                                                                  | Erick            | Pendente          |
 |   6   | Execução da pipeline a cada pull request                                                                                                                                           | Erick e Werberth | Pendente          |
 |   7   | Nova análise estática e comparação com a linha de base acima                                                                                                                       | Beatriz          | Aguarda a etapa 5 |
