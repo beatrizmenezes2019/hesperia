@@ -4,17 +4,18 @@
 Engenharia de Software — Implantação e Entrega de Software (INF0468) — 2026/2
 Professora: Sofia Larissa da Costa Paiva
 
-> **Situação:** relatório parcial — etapas 1, 2 e 3 concluídas. Atualizado em 30/11/2026.
+> **Situação:** etapas 1 a 7 concluídas; resta publicar a tag `v2.0.0` da etapa 8.
+> Atualizado em 01/12/2026.
 
-| Item | Informação |
-| --- | --- |
-| Grupo | Beatriz Menezes de Oliveira, Werberth Lins, Erick |
-| Projeto analisado | Hesperia — pacote `create-hesperia`, a CLI que cria projetos do framework |
-| Repositório do grupo | <https://github.com/beatrizmenezes2019/hesperia> |
-| Repositório de origem | <https://github.com/hesperia-js/hesperia> |
-| Commit da linha de base | `746644b` — versão 1.0.0-alpha.3 |
-| Tag da versão inicial | `v1.0.0` |
-| Ambiente de medição | Windows, Bun 1.4.5, VS Code com SonarQube for IDE |
+| Item                    | Informação                                                                |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Grupo                   | Beatriz Menezes de Oliveira, Werberth Lins, Erick                         |
+| Projeto analisado       | Hesperia — pacote `create-hesperia`, a CLI que cria projetos do framework |
+| Repositório do grupo    | <https://github.com/beatrizmenezes2019/hesperia>                          |
+| Repositório de origem   | <https://github.com/hesperia-js/hesperia>                                 |
+| Commit da linha de base | `746644b` — versão 1.0.0-alpha.3                                          |
+| Tag da versão inicial   | `v1.0.0`                                                                  |
+| Ambiente de medição     | Windows, Bun 1.4.5, VS Code com SonarQube for IDE                         |
 
 **Escopo da análise.** O pacote `create-hesperia` foi escolhido por ser um ponto crucial do
 projeto: é a porta de entrada do framework e grava arquivos diretamente na máquina de quem o usa.
@@ -41,17 +42,17 @@ viável para um revisor. Sua limitação conhecida é depender da abrangência d
 qual os itens foram escritos a partir dos temas da disciplina — coesão, acoplamento, duplicação,
 tratamento de erros e testabilidade. Dos nove itens verificados, sete apontaram problemas.
 
-| Item | Pergunta de verificação | Resultado | Achados |
-| :---: | --- | :---: | :---: |
-| C1 | Os nomes expressam a intenção? | Atende | — |
-| C2 | Cada função é curta e tem uma responsabilidade? | Não atende | D1, D3 |
-| C3 | O código está livre de duplicação? | Não atende | D2, D3, D7 |
-| C4 | As dependências são explícitas e fracas? | Não atende | D4, D5 |
-| C5 | Os valores fixos estão centralizados? | Não atende | D2, D6 |
-| C6 | Erros deixam estado consistente e mensagem útil? | Não atende | B1, B2, B4 |
-| C7 | Entradas-limite são tratadas? | Não atende | B3, B4 |
-| C8 | Arquivos do usuário ficam protegidos contra sobrescrita? | Atende | — |
-| C9 | O código é testável e a cobertura é medida? | Não atende | D5, D8 |
+| Item | Pergunta de verificação                                  | Resultado  |  Achados   |
+| :--: | -------------------------------------------------------- | :--------: | :--------: |
+|  C1  | Os nomes expressam a intenção?                           |   Atende   |     —      |
+|  C2  | Cada função é curta e tem uma responsabilidade?          | Não atende |   D1, D3   |
+|  C3  | O código está livre de duplicação?                       | Não atende | D2, D3, D7 |
+|  C4  | As dependências são explícitas e fracas?                 | Não atende |   D4, D5   |
+|  C5  | Os valores fixos estão centralizados?                    | Não atende |   D2, D6   |
+|  C6  | Erros deixam estado consistente e mensagem útil?         | Não atende | B1, B2, B4 |
+|  C7  | Entradas-limite são tratadas?                            | Não atende |   B3, B4   |
+|  C8  | Arquivos do usuário ficam protegidos contra sobrescrita? |   Atende   |     —      |
+|  C9  | O código é testável e a cobertura é medida?              | Não atende |   D5, D8   |
 
 Foram identificados **8 itens de dívida técnica (D)** e **4 grupos de defeitos (B)**. A distinção é
 deliberada: dívida técnica se resolve por refatoração, que preserva o comportamento observável,
@@ -60,50 +61,50 @@ requests de refatoração da etapa 5.
 
 ### Dívida técnica identificada
 
-| ID | Problema e evidência | Local | Prioridade | Tratamento |
-| :---: | --- | --- | :---: | --- |
-| D1 | `parseArguments` valida opções e destino no mesmo laço: 46 linhas, complexidade ciclomática 12 | `cli.ts` 18–63 | Alta | Extract Function |
-| D2 | Opções de host repetidas em quatro lugares: tipo, validação, mensagens e menu | `creator.ts` 8; `cli.ts` 10, 35–39, 74–82 | Alta | Fonte única em constante |
-| D3 | `writeProject` monta a lista e grava os arquivos, com dois laços quase iguais | `creator.ts` 43–80 | Alta | Extract Function |
-| D5 | `Bun.spawn` chamado direto; o teste precisa substituir a função global | `creator.ts` 87; teste 312–321 | Média | Injeção de dependência |
-| D8 | `cli.ts` fica fora da cobertura, porque roda em subprocesso nos testes | teste 45–57 | Média | Testar as funções diretamente |
-| D4 | Lista fixa dos arquivos com placeholder; um modelo novo pode ser esquecido | `creator.ts` 17 | Baixa | Declarar junto do modelo |
-| D6 | Versões fixas repetidas nos dois `package.json` dos modelos | `templates/*/package.json` | Baixa | Gerar na publicação |
-| D7 | Criação e limpeza de pasta temporária repetidas nos 8 testes | arquivo de teste | Baixa | Extract Function |
+| ID  | Problema e evidência                                                                           | Local                                     | Prioridade | Tratamento                    |
+| :-: | ---------------------------------------------------------------------------------------------- | ----------------------------------------- | :--------: | ----------------------------- |
+| D1  | `parseArguments` valida opções e destino no mesmo laço: 46 linhas, complexidade ciclomática 12 | `cli.ts` 18–63                            |    Alta    | Extract Function              |
+| D2  | Opções de host repetidas em quatro lugares: tipo, validação, mensagens e menu                  | `creator.ts` 8; `cli.ts` 10, 35–39, 74–82 |    Alta    | Fonte única em constante      |
+| D3  | `writeProject` monta a lista e grava os arquivos, com dois laços quase iguais                  | `creator.ts` 43–80                        |    Alta    | Extract Function              |
+| D5  | `Bun.spawn` chamado direto; o teste precisa substituir a função global                         | `creator.ts` 87; teste 312–321            |   Média    | Injeção de dependência        |
+| D8  | `cli.ts` fica fora da cobertura, porque roda em subprocesso nos testes                         | teste 45–57                               |   Média    | Testar as funções diretamente |
+| D4  | Lista fixa dos arquivos com placeholder; um modelo novo pode ser esquecido                     | `creator.ts` 17                           |   Baixa    | Declarar junto do modelo      |
+| D6  | Versões fixas repetidas nos dois `package.json` dos modelos                                    | `templates/*/package.json`                |   Baixa    | Gerar na publicação           |
+| D7  | Criação e limpeza de pasta temporária repetidas nos 8 testes                                   | arquivo de teste                          |   Baixa    | Extract Function              |
 
 ### Defeitos reproduzidos
 
 Os quatro defeitos abaixo foram reproduzidos em cópia temporária do projeto, no Windows com Bun
 1.4.5 e no Linux com Bun 1.4.4, com resultados idênticos.
 
-| ID | Defeito observado | Local | Prioridade |
-| :---: | --- | --- | :---: |
-| B2 | Uma falha no meio da escrita deixa o destino parcialmente preenchido, e a nova tentativa é recusada com *Destination must be empty*: o usuário fica sem saída, a não ser apagar a pasta à mão | `creator.ts` 62–79 | Alta |
-| B1 | Ctrl+C ou Ctrl+D no menu de integração deixa uma pasta vazia no disco, porque o destino é criado antes da pergunta | `cli.ts` 93–94 | Média |
-| B3 | Acentos viram hífen na normalização do nome: *Gestão de Ações* gera o pacote `gest-o-de-a-es` | `creator.ts` 19–27 | Média |
-| B4 | `--help` é tratado como opção desconhecida; um destino que já é arquivo mostra o erro cru `EEXIST`; `--host` repetido é aceito sem aviso | `cli.ts`; `creator.ts` 33 | Baixa |
+| ID  | Defeito observado                                                                                                                                                                             | Local                     | Prioridade |
+| :-: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | :--------: |
+| B2  | Uma falha no meio da escrita deixa o destino parcialmente preenchido, e a nova tentativa é recusada com _Destination must be empty_: o usuário fica sem saída, a não ser apagar a pasta à mão | `creator.ts` 62–79        |    Alta    |
+| B1  | Ctrl+C ou Ctrl+D no menu de integração deixa uma pasta vazia no disco, porque o destino é criado antes da pergunta                                                                            | `cli.ts` 93–94            |   Média    |
+| B3  | Acentos viram hífen na normalização do nome: _Gestão de Ações_ gera o pacote `gest-o-de-a-es`                                                                                                 | `creator.ts` 19–27        |   Média    |
+| B4  | `--help` é tratado como opção desconhecida; um destino que já é arquivo mostra o erro cru `EEXIST`; `--host` repetido é aceito sem aviso                                                      | `cli.ts`; `creator.ts` 33 |   Baixa    |
 
 ### Evidências da etapa 2
 
 ![Suíte de testes e cobertura](../evidencias/etapa2/01-testes-cobertura.png)
 
-*Figura 1 — Suíte de testes do creator: 8 aprovados, 0 falhas. A cobertura de `creator.ts` é de
+_Figura 1 — Suíte de testes do creator: 8 aprovados, 0 falhas. A cobertura de `creator.ts` é de
 74,07% de linhas e 75,00% de funções. As linhas 57–58 e 83–96 constam como não cobertas mesmo
-sendo exercitadas, o que evidencia D8.*
+sendo exercitadas, o que evidencia D8._
 
 ![Defeito B1](../evidencias/etapa2/04-B1-cancelamento.png)
 
-*Figura 2 — Defeito B1: após Ctrl+C no menu, `Test-Path` responde `True` e a contagem de itens é
-`0`, ou seja, a pasta foi criada e ficou vazia.*
+_Figura 2 — Defeito B1: após Ctrl+C no menu, `Test-Path` responde `True` e a contagem de itens é
+`0`, ou seja, a pasta foi criada e ficou vazia._
 
 ![Defeito B3](../evidencias/etapa2/02-B3-acentos.png)
 
-*Figura 3 — Defeito B3: o destino "Gestão de Ações" gera o pacote `gest-o-de-a-es`.*
+_Figura 3 — Defeito B3: o destino "Gestão de Ações" gera o pacote `gest-o-de-a-es`._
 
 ![Defeito B4](../evidencias/etapa2/03-B4-opcoes.png)
 
-*Figura 4 — Defeito B4: `--help` recusado como opção desconhecida e `--host` repetido aceito sem
-aviso.*
+_Figura 4 — Defeito B4: `--help` recusado como opção desconhecida e `--host` repetido aceito sem
+aviso._
 
 ---
 
@@ -118,13 +119,13 @@ o build, o que restringiria a etapa 4.
 A análise apontou **5 problemas, todos de manutenibilidade**, sendo 1 em `cli.ts` e 4 em
 `creator.ts`. **Nenhum bug e nenhuma vulnerabilidade.**
 
-| Regra | Problema apontado | Local | Item |
-| --- | --- | --- | :---: |
-| `typescript:S3776` | Complexidade cognitiva 19, acima do limite de 15, em `parseArguments` | `cli.ts` Ln 18 | D1 |
-| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 65 | D3 |
-| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 70 | D3 |
-| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 72 | D3 |
-| `typescript:S9382` | `await` dentro de laço | `creator.ts` Ln 77 | D3 |
+| Regra              | Problema apontado                                                     | Local              | Item |
+| ------------------ | --------------------------------------------------------------------- | ------------------ | :--: |
+| `typescript:S3776` | Complexidade cognitiva 19, acima do limite de 15, em `parseArguments` | `cli.ts` Ln 18     |  D1  |
+| `typescript:S9382` | `await` dentro de laço                                                | `creator.ts` Ln 65 |  D3  |
+| `typescript:S9382` | `await` dentro de laço                                                | `creator.ts` Ln 70 |  D3  |
+| `typescript:S9382` | `await` dentro de laço                                                | `creator.ts` Ln 72 |  D3  |
+| `typescript:S9382` | `await` dentro de laço                                                | `creator.ts` Ln 77 |  D3  |
 
 **Convergência entre inspeção humana e análise automática.** A ferramenta apontou, por conta
 própria, exatamente as duas funções que a leitura por checklist já havia destacado:
@@ -145,57 +146,75 @@ transpilado, e confirma D1 por uma segunda métrica. Complexidade cognitiva e ci
 coisas diferentes — a primeira pesa o aninhamento, a segunda conta caminhos independentes — e
 ambas apontam a mesma função.
 
-| Função | Arquivo | Intervalo | Tamanho | Complexidade |
-| --- | --- | :---: | :---: | :---: |
-| **`parseArguments`** | `cli.ts` | 18–63 | 46 | **12** |
-| `chooseHostIntegration` | `cli.ts` | 65–89 | 25 | 7 |
-| **`writeProject`** | `creator.ts` | 43–80 | 38 | 6 |
-| `installDependencies` | `creator.ts` | 83–98 | 16 | 2 |
-| `prepareProject` | `creator.ts` | 30–40 | 11 | 2 |
-| `packageNameFor` | `creator.ts` | 19–27 | 9 | 2 |
+| Função                  | Arquivo      | Intervalo | Tamanho | Complexidade |
+| ----------------------- | ------------ | :-------: | :-----: | :----------: |
+| **`parseArguments`**    | `cli.ts`     |   18–63   |   46    |    **12**    |
+| `chooseHostIntegration` | `cli.ts`     |   65–89   |   25    |      7       |
+| **`writeProject`**      | `creator.ts` |   43–80   |   38    |      6       |
+| `installDependencies`   | `creator.ts` |   83–98   |   16    |      2       |
+| `prepareProject`        | `creator.ts` |   30–40   |   11    |      2       |
+| `packageNameFor`        | `creator.ts` |   19–27   |    9    |      2       |
 
 ### Evidências da etapa 3
 
 ![Linha de base da análise estática](../evidencias/etapa3/01-sonarqube-baseline.png)
 
-*Figura 5 — Linha de base da análise estática no commit `746644b`: os cinco problemas, com regra,
+_Figura 5 — Linha de base da análise estática no commit `746644b`: os cinco problemas, com regra,
 arquivo e linha, e a descrição da regra S3776. No código, os marcadores numerados mostram os
-pontos que somam a complexidade cognitiva.*
+pontos que somam a complexidade cognitiva._
 
 ![Regra S9382](../evidencias/etapa3/02-regra-S9382.png)
 
-*Figura 6 — Regra S9382 e a primeira das quatro ocorrências, na linha 65 de `creator.ts`.*
-
----
-
-## Etapa 7 — Base da comparação final
-
-A coluna **Antes** está fechada e guardada no repositório, em `evidencias/`. A coluna **Depois**
-será preenchida após o merge dos pull requests da etapa 5, repetindo as mesmas ferramentas sobre
-os mesmos arquivos e com a mesma versão do Bun, para que a comparação seja legítima.
-
-| Métrica | Fonte | Antes (`746644b`) | Depois |
-| --- | --- | :---: | :---: |
-| Problemas apontados (total) | SonarQube for IDE | 5 | |
-| S3776 — complexidade cognitiva | SonarQube for IDE | 1 | |
-| S9382 — `await` em laço | SonarQube for IDE | 4 | |
-| Bugs e vulnerabilidades | SonarQube for IDE | 0 | |
-| Complexidade cognitiva de `parseArguments` | SonarQube for IDE | 19 (limite 15) | |
-| Maior complexidade ciclomática por função | ESLint 10.1.0 | 12 | |
-| Testes aprovados / falhos | Bun 1.4.5 | 8 / 0 | |
-| Cobertura de linhas, `creator.ts` | Bun 1.4.5 | 74,07% | |
-| Cobertura de funções, `creator.ts` | Bun 1.4.5 | 75,00% | |
-
-Ressalva metodológica: extrair funções tende a aumentar o número de linhas e a soma das
-complexidades, ainda que reduza a complexidade de cada função. A comparação deve olhar a
-complexidade por função e a contagem de problemas, não o total de linhas.
+_Figura 6 — Regra S9382 e a primeira das quatro ocorrências, na linha 65 de `creator.ts`._
 
 ---
 
 ## Etapa 4 — Pipeline de CI/CD
 
-> Responsável: **Werberth**. Preencher com a sequência de comandos da pipeline, a justificativa de
-> cada etapa e a escolha entre entrega contínua e implantação contínua, com print de uma execução.
+O grupo reaproveitou a [pipeline do Hesperia no fork](../.github/workflows/ci.yml), executada pelo
+GitHub Actions. Ela dispara ao abrir, atualizar ou reabrir um PR para `main` ou `release/*`, em
+pushes para `main` e em pushes de tags `v*`. Assim, novos commits enviados a um PR aberto
+disparam nova verificação. A configuração não executa CI em branches sem PR aberto nem garante
+uma execução separada para cada commit quando vários são enviados em um único push.
+
+### Sequência de verificação
+
+1. Fazer checkout da revisão em teste e instalar as dependências com
+   `bun install --frozen-lockfile`. O setup fixa Node.js e Bun; o lockfile mantém a instalação
+   reproduzível.
+2. Executar `bun run build` para compilar os pacotes do workspace usados nas etapas seguintes.
+3. Executar, nesta ordem, `bun run typecheck`, `bun run lint` e `bun run fmt:check`. Essas
+   verificações barram problemas de tipos, lint e formatação antes das suítes mais demoradas.
+4. Empacotar e salvar o candidato quando selecionado, para testar os mesmos arquivos gerados na
+   pipeline. Executar os testes escolhidos conforme o impacto da alteração, incluindo
+   `bun test --timeout=60000 tests/package` e as suítes Golden com Playwright quando aplicáveis.
+   A verificação de `main` solicita o modo completo.
+5. Consolidar os resultados no job `Required`, que falha se a verificação não for aprovada.
+
+### Subida da aplicação e entrega contínua
+
+O job **Installed package candidate** testa os pacotes empacotados pela própria pipeline.
+O [teste da CLI](../tests/package/create-hesperia-installed.test.ts) gera um projeto com
+`create-hesperia`, inicia seu servidor de preview e verifica que a página responde com HTTP 200
+e HTML. Nas suítes **Golden**, o Playwright inicia um servidor local com `bun run serve`, espera
+`/health` responder e exercita aplicações de teste reais no navegador. A subida ocorre no runner
+do GitHub Actions, sem exposição pública.
+
+A estratégia adotada no trabalho foi **entrega contínua**: o CI gera o artefato
+`release-candidate` e testa os pacotes empacotados, sem publicar automaticamente a aplicação ou
+os pacotes como parte desta validação. O workflow de release do projeto original é separado.
+
+### Evidência da execução
+
+O [CI do PR #3 (D2), revisão `eee9ce1`, de 01/12/2026](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928)
+concluiu com sucesso no job final [Required](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142893969520).
+O job Installed package candidate passou em
+[Ubuntu](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142874840294)
+e [Windows](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142874840356).
+As seis combinações Golden de sistema operacional e navegador passaram, incluindo
+[Chromium no Ubuntu](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46712216928/job/142875053663).
+
+O [CI do push para `main` após o merge do PR #4 (D3), revisão `433a485`](https://github.com/beatrizmenezes2019/hesperia/actions/runs/46725177076) também concluiu com sucesso. Nesse push, passaram o job final Required, os testes do pacote instalado no Ubuntu e no Windows e as seis combinações Golden.
 
 ---
 
@@ -240,6 +259,77 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 
 ---
 
+## Etapa 7 — Nova análise estática e comparação
+
+Após o merge dos três pull requests, a análise foi repetida com a mesma ferramenta, nos mesmos
+arquivos e com a mesma versão do Bun. O resultado: **nenhum problema apontado**, contra cinco na
+linha de base.
+
+| Métrica | Fonte | Antes (`746644b`) | Depois (`433a485`) |
+| --- | --- | :---: | :---: |
+| Problemas apontados (total) | SonarQube for IDE | 5 | **0** |
+| S3776 — complexidade cognitiva | SonarQube for IDE | 1 | **0** |
+| S9382 — `await` em laço | SonarQube for IDE | 4 | **0** |
+| Bugs e vulnerabilidades | SonarQube for IDE | 0 | 0 |
+| Maior complexidade ciclomática por função | ESLint | 12 | **7** |
+| Complexidade de `parseArguments` | ESLint | 12 | **5** |
+| Complexidade de `writeProject` | ESLint | 6 | **2** |
+| Testes aprovados / falhos | Bun 1.4.5 | 8 / 0 | 8 / 0 |
+| Cobertura de linhas, `creator.ts` | Bun 1.4.5 | 74,07% | 75,38% |
+| Cobertura de funções, `creator.ts` | Bun 1.4.5 | 75,00% | 71,43% |
+| Linhas de `cli.ts` + `creator.ts` | — | 209 | 240 |
+
+### Leitura dos números
+
+A função mais complexa do módulo deixou de ser `parseArguments`, com 12, e passou a ser
+`chooseHostIntegration`, com 7 — que não era alvo de nenhum pull request. Isso confirma que os
+três itens priorizados na etapa 2 eram de fato os gargalos: resolvidos eles, o teto de
+complexidade do módulo caiu quase pela metade.
+
+Dois números pioraram, e ambos eram previstos. O total de linhas subiu de 209 para 240, porque
+extrair função cria assinaturas e chamadas novas; é a razão de a comparação olhar a complexidade
+por função, e não o tamanho do arquivo. E a cobertura de funções caiu de 75,00% para 71,43%,
+embora a de linhas tenha subido: o denominador aumentou, pois há mais funções para cobrir com a
+mesma suíte. Nenhum caminho deixou de ser testado; a métrica apenas ficou mais exigente — o que
+reforça D8, que já apontava a medição de cobertura como frágil neste módulo.
+
+### Uma ressalva honesta sobre os quatro avisos S9382
+
+Os cinco apontamentos desapareceram, mas por motivos diferentes. O **S3776** saiu porque o
+problema que a regra media foi de fato resolvido: a complexidade cognitiva de `parseArguments`
+caiu para dentro do limite. Os quatro **S9382**, porém, saíram porque as chamadas `await` que a
+regra apontava foram para dentro de `writeTemplateFile`, que não tem laço. O `writeProject`
+continua percorrendo os arquivos e gravando um de cada vez: a escrita permanece sequencial,
+exatamente como o grupo decidiu na etapa 3 para não agravar o defeito B2.
+
+Ou seja, o aviso sumiu porque a forma do código mudou, não porque o comportamento mudou. O
+episódio ilustra um limite das métricas automáticas: a ausência de um apontamento não prova que o
+problema apontado foi resolvido.
+
+### Dívida técnica: situação final
+
+| Item | Situação | Observação |
+| :---: | --- | --- |
+| D1 | Resolvido | `parseArguments` dividido em três funções |
+| D2 | Resolvido em parte | Fonte única criada; resta uma mensagem de erro com as opções escritas à mão |
+| D3 | Resolvido | `writeProject` dividido em `collectTemplateFiles` e `writeTemplateFile` |
+| D4 a D8 | Em aberto | Prioridade média e baixa, fora do escopo desta entrega |
+| B1 a B4 | Em aberto | São defeitos, não dívida técnica: exigem mudança de comportamento e correção própria |
+
+### Evidências da etapa 7
+
+![Análise estática após a refatoração](../evidencias/etapa7/01-sonarqube-depois.png)
+
+_Figura 9 — Análise estática no commit `433a485`, com `cli.ts` e `creator.ts` abertos: nenhum
+problema a exibir, e as abas sem o contador que antes mostrava 1 e 4 (comparar com a Figura 5)._
+
+![Testes após a refatoração](../evidencias/etapa7/02-testes-cobertura-depois.png)
+
+_Figura 10 — Os mesmos 8 testes e 64 asserções continuam passando após as três refatorações, sem
+alteração na suíte: a evidência de que o comportamento externo foi preservado._
+
+---
+
 ## Etapa 8 — Tag da versão final
 
 > Responsável: **Werberth**. Preencher com a tag `v2.0.0` e a data, após todos os merges.
@@ -253,16 +343,15 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 | 1 | Repositório público e tag `v1.0.0` | Beatriz | Concluída |
 | 2 | Leitura de código e dívida técnica | Beatriz | Concluída |
 | 3 | Análise estática inicial | Beatriz | Concluída |
-| 4 | Pipeline de CI/CD executada a cada commit, com testes e subida da aplicação, e a justificativa da sequência de comandos e do método escolhido entre entrega e implantação contínua | Werberth | Pendente |
-| 5 | Pull requests de refatoração, um por técnica, começando por D1, D2 e D3, cada um identificando a técnica aplicada | Erick | Concluída |
-| 6 | Execução da pipeline a cada pull request | Erick e Werberth | Pendente |
-| 7 | Nova análise estática e comparação com a linha de base acima | Beatriz | Aguarda a etapa 5 |
-| 8 | Tag `v2.0.0` após todas as alterações | Werberth | Aguarda a etapa 5 |
+| 4 | Pipeline de CI/CD em PRs para `main` ou `release/*` e pushes para `main` e tags `v*`, com testes, subida da aplicação e justificativa da sequência de etapas e da entrega contínua | Werberth | Concluída |
+| 5 | Pull requests de refatoração, um por técnica, aplicados a D1, D2 e D3 | Erick | Concluída |
+| 6 | Execução da pipeline a cada pull request | Erick e Werberth | Concluída |
+| 7 | Nova análise estática e comparação com a linha de base | Beatriz | Concluída |
+| 8 | Tag `v2.0.0` após todas as alterações | Werberth | **Pendente** |
 
-**Ordem de execução.** As etapas restantes formam uma fila: a pipeline da etapa 4 precisa existir
-antes dos pull requests da etapa 5, porque a etapa 6 exige que ela seja executada a cada PR; a
-etapa 7 só pode ser medida depois dos merges; e a tag da etapa 8 encerra o ciclo. A linha de base
-já está congelada na tag `v1.0.0` e nas evidências.
+**Situação final.** Sete das oito etapas estão concluídas. Resta publicar a tag `v2.0.0`
+apontando para o commit `433a485` da `main`, que encerra o ciclo aberto em `v1.0.0`: entre as duas
+tags está exatamente o conjunto de mudanças descrito neste relatório.
 
 ---
 

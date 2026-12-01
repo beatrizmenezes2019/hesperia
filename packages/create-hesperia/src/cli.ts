@@ -1,18 +1,52 @@
 #!/usr/bin/env bun
 import { createInterface } from "node:readline/promises";
 import {
+  HOST_INTEGRATIONS,
   installDependencies,
+  isHostIntegration,
   prepareProject,
   writeProject,
   type HostIntegration,
 } from "./creator.ts";
 
-const usage = "Usage: bun create hesperia <destination> [--no-install] [--host <elysia|none>]";
+const hostChoicesLabel = HOST_INTEGRATIONS.map((option) => `"${option}"`).join(" or ");
+const usage = `Usage: bun create hesperia <destination> [--no-install] [--host <${HOST_INTEGRATIONS.join("|")}>]`;
 
 interface Options {
   readonly destination: string;
   readonly install: boolean;
   readonly hostIntegration?: HostIntegration;
+}
+
+function parseHostOption(value: string | undefined): HostIntegration {
+  if (value === undefined || value.startsWith("-")) {
+    throw new Error(`Option --host requires a value: choose "elysia" or "none".\n${usage}`);
+  }
+
+  if (!isHostIntegration(value)) {
+    throw new Error(`Unknown host integration "${value}". Choose ${hostChoicesLabel}.\n${usage}`);
+  }
+
+  return value;
+}
+
+function parseDestinationArgument(
+  argument: string,
+  currentDestination: string | undefined,
+): string {
+  if (argument.startsWith("-")) {
+    throw new Error(`Unknown option: ${argument}\n${usage}`);
+  }
+
+  if (currentDestination !== undefined) {
+    throw new Error(`Expected one destination.\n${usage}`);
+  }
+
+  if (argument.length === 0) {
+    throw new Error(`Destination cannot be empty.\n${usage}`);
+  }
+
+  return argument;
 }
 
 function parseArguments(args: readonly string[]): Options {
@@ -25,36 +59,12 @@ function parseArguments(args: readonly string[]): Options {
 
     if (argument === "--no-install") {
       install = false;
-      continue;
-    }
-
-    if (argument === "--host") {
-      const value = args[index + 1];
-
-      if (value === undefined || value.startsWith("-"))
-        throw new Error(`Option --host requires a value: choose "elysia" or "none".\n${usage}`);
-
-      if (value !== "elysia" && value !== "none")
-        throw new Error(
-          `Unknown host integration "${value}". Choose "elysia" or "none".\n${usage}`,
-        );
-
-      hostIntegration = value;
+    } else if (argument === "--host") {
+      hostIntegration = parseHostOption(args[index + 1]);
       index++;
-      continue;
+    } else {
+      destination = parseDestinationArgument(argument, destination);
     }
-
-    if (argument.startsWith("-")) {
-      throw new Error(`Unknown option: ${argument}\n${usage}`);
-    }
-
-    if (destination !== undefined) {
-      throw new Error(`Expected one destination.\n${usage}`);
-    }
-
-    if (argument.length === 0) throw new Error(`Destination cannot be empty.\n${usage}`);
-
-    destination = argument;
   }
 
   if (destination === undefined) throw new Error(usage);
