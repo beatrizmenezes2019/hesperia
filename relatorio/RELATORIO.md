@@ -168,30 +168,6 @@ _Figura 6 — Regra S9382 e a primeira das quatro ocorrências, na linha 65 de `
 
 ---
 
-## Etapa 7 — Base da comparação final
-
-A coluna **Antes** está fechada e guardada no repositório, em `evidencias/`. A coluna **Depois**
-será preenchida após o merge dos pull requests da etapa 5, repetindo as mesmas ferramentas sobre
-os mesmos arquivos e com a mesma versão do Bun, para que a comparação seja legítima.
-
-| Métrica                                    | Fonte             | Antes (`746644b`) | Depois |
-| ------------------------------------------ | ----------------- | :---------------: | :----: |
-| Problemas apontados (total)                | SonarQube for IDE |         5         |        |
-| S3776 — complexidade cognitiva             | SonarQube for IDE |         1         |        |
-| S9382 — `await` em laço                    | SonarQube for IDE |         4         |        |
-| Bugs e vulnerabilidades                    | SonarQube for IDE |         0         |        |
-| Complexidade cognitiva de `parseArguments` | SonarQube for IDE |  19 (limite 15)   |        |
-| Maior complexidade ciclomática por função  | ESLint 10.1.0     |        12         |        |
-| Testes aprovados / falhos                  | Bun 1.4.5         |       8 / 0       |        |
-| Cobertura de linhas, `creator.ts`          | Bun 1.4.5         |      74,07%       |        |
-| Cobertura de funções, `creator.ts`         | Bun 1.4.5         |      75,00%       |        |
-
-Ressalva metodológica: extrair funções tende a aumentar o número de linhas e a soma das
-complexidades, ainda que reduza a complexidade de cada função. A comparação deve olhar a
-complexidade por função e a contagem de problemas, não o total de linhas.
-
----
-
 ## Etapa 4 — Pipeline de CI/CD
 
 O grupo reaproveitou a [pipeline do Hesperia no fork](../.github/workflows/ci.yml), executada pelo
@@ -248,6 +224,30 @@ O [CI do push para `main` após o merge do PR #4 (D3), revisão `433a485`](https
 >
 > Alvo prioritário: D1, D2 e D3. Ver a decisão registrada sobre a regra S9382 na etapa 3 antes de
 > mexer nos `await` de `writeProject`.
+
+---
+
+## Etapa 7 — Base da comparação final
+
+A coluna **Antes** está fechada e guardada no repositório, em `evidencias/`. A coluna **Depois**
+será preenchida após o merge dos pull requests da etapa 5, repetindo as mesmas ferramentas sobre
+os mesmos arquivos e com a mesma versão do Bun, para que a comparação seja legítima.
+
+| Métrica                                    | Fonte             | Antes (`746644b`) | Depois |
+| ------------------------------------------ | ----------------- | :---------------: | :----: |
+| Problemas apontados (total)                | SonarQube for IDE |         5         |        |
+| S3776 — complexidade cognitiva             | SonarQube for IDE |         1         |        |
+| S9382 — `await` em laço                    | SonarQube for IDE |         4         |        |
+| Bugs e vulnerabilidades                    | SonarQube for IDE |         0         |        |
+| Complexidade cognitiva de `parseArguments` | SonarQube for IDE |  19 (limite 15)   |        |
+| Maior complexidade ciclomática por função  | ESLint 10.1.0     |        12         |        |
+| Testes aprovados / falhos                  | Bun 1.4.5         |       8 / 0       |        |
+| Cobertura de linhas, `creator.ts`          | Bun 1.4.5         |      74,07%       |        |
+| Cobertura de funções, `creator.ts`         | Bun 1.4.5         |      75,00%       |        |
+
+Ressalva metodológica: extrair funções tende a aumentar o número de linhas e a soma das
+complexidades, ainda que reduza a complexidade de cada função. A comparação deve olhar a
+complexidade por função e a contagem de problemas, não o total de linhas.
 
 ---
 
