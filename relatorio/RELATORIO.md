@@ -4,7 +4,7 @@
 Engenharia de Software — Implantação e Entrega de Software (INF0468) — 2026/2
 Professora: Sofia Larissa da Costa Paiva
 
-> **Situação:** etapas 1 a 7 concluídas; resta publicar a tag `v2.0.0` da etapa 8.
+> **Situação:** as oito etapas estão concluídas. A versão final do trabalho está na tag `v2.0.0`.
 > Atualizado em 01/12/2026.
 
 | Item                    | Informação                                                                |
@@ -226,7 +226,7 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 
 - **Branch:** `refactor/extract-function-cli`
 - **Item de dívida técnica resolvido:** `D1` — Alta complexidade cognitiva (19, acima do limite de 15 do SonarQube na regra `typescript:S3776`) e alta complexidade ciclomática (12, medida pelo ESLint) na função `parseArguments` (`packages/create-hesperia/src/cli.ts`), que acumulava a leitura de flags, validação do argumento `--host` e validação do argumento posicional `destination` no mesmo laço.
-- **Técnica de refatoração aplicada:** *Extract Function* (Extração de Função).
+- **Técnica de refatoração aplicada:** _Extract Function_ (Extração de Função).
 - **Alterações realizadas:** A validação da opção `--host` e a validação do caminho de destino foram extraídas para duas funções auxiliares dedicadas com responsabilidade única — `parseHostOption` e `parseDestinationArgument`. Com isso, `parseArguments` passou a atuar apenas como coordenadora do laço de leitura dos argumentos, eliminando o aninhamento excessivo e o apontamento `typescript:S3776` no SonarQube for IDE sem alterar nenhuma mensagem de erro ou comportamento da CLI.
 - **Execução da pipeline (Etapa 6):** sem execução registrada nas evidências deste relatório. A branch utilizada, `refactor/extract-function-cli`, não segue o padrão `feature/`, `fix/` ou `release/` que o próprio workflow valida — convenção que o grupo passou a respeitar já no pull request seguinte.
 
@@ -234,15 +234,15 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 
 - **Branch:** `fix/centralize-host-integrations`
 - **Item de dívida técnica resolvido:** `D2` — Duplicação dos literais mágicos `"elysia"` e `"none"` espalhados entre `packages/create-hesperia/src/creator.ts` e `packages/create-hesperia/src/cli.ts` (na definição do tipo `HostIntegration`, na validação da opção `--host` e nas mensagens de uso e erro).
-- **Técnica de refatoração aplicada:** *Replace Magic Literal* (Centralização em fonte única de verdade).
+- **Técnica de refatoração aplicada:** _Replace Magic Literal_ (Centralização em fonte única de verdade).
 - **Alterações realizadas:** Criada a constante imutável `HOST_INTEGRATIONS = ["elysia", "none"] as const` e a função de guarda de tipo `isHostIntegration` em `creator.ts`, derivando o tipo `HostIntegration` diretamente dessa constante. Em `cli.ts`, o texto de ajuda (`usage`), as mensagens de erro e a validação de entrada passaram a consumir `HOST_INTEGRATIONS` e `isHostIntegration` dinamicamente, eliminando a repetição manual de valores fixos.
 - **Execução da pipeline (Etapa 6):** Aprovada (`Success`) no GitHub Actions na execução `#6` do workflow `ci.yml` (Figura 7).
 
 ### Pull Request 3 — Refatoração de `writeProject` (D3)
 
 - **Branch:** `fix/extract-function-write-project`
-- **Item de dívida técnica resolvido:** `D3` — Baixa coesão e mistura de responsabilidades na função `writeProject` (`packages/create-hesperia/src/creator.ts`), que acumulava em um mesmo bloco a montagem da lista de arquivos dos templates (`frontend` e `elysia`), a criação recursiva de diretórios, a substituição de *placeholders* (`HESPERIA_PROJECT_NAME`) e a cópia binária dos arquivos estáticos.
-- **Técnica de refatoração aplicada:** *Extract Function* (Extração de Função).
+- **Item de dívida técnica resolvido:** `D3` — Baixa coesão e mistura de responsabilidades na função `writeProject` (`packages/create-hesperia/src/creator.ts`), que acumulava em um mesmo bloco a montagem da lista de arquivos dos templates (`frontend` e `elysia`), a criação recursiva de diretórios, a substituição de _placeholders_ (`HESPERIA_PROJECT_NAME`) e a cópia binária dos arquivos estáticos.
+- **Técnica de refatoração aplicada:** _Extract Function_ (Extração de Função).
 - **Alterações realizadas:** O fluxo interno de `writeProject` foi decomposto em duas funções auxiliares: `collectTemplateFiles`, responsável por resolver o mapa de arquivos conforme a integração selecionada, e `writeTemplateFile`, responsável por garantir o diretório de destino e gravar ou copiar cada arquivo individualmente mantendo as flags de proteção contra sobrescrita (`flag: "wx"` e `COPYFILE_EXCL`). Conforme definido na etapa 3, o laço sequencial em `writeProject` foi mantido deliberadamente para garantir o comportamento determinístico em caso de falha de escrita.
 - **Execução da pipeline (Etapa 6):** Aprovada (`Success`) no GitHub Actions na execução `#8` do workflow `ci.yml` (Figura 8).
 
@@ -250,12 +250,11 @@ As três dívidas técnicas prioritárias identificadas nas etapas 2 e 3 (**D1**
 
 ![Execução da pipeline no PR 2 (D2)](../evidencias/etapa6/02-ci-pr-D2.jpg)
 
-*Figura 7 — Execução #6 da pipeline (`ci.yml`) com status `Success` no Pull Request #3 (`fix/centralize-host-integrations`, referente à refatoração D2).*
+_Figura 7 — Execução #6 da pipeline (`ci.yml`) com status `Success` no Pull Request #3 (`fix/centralize-host-integrations`, referente à refatoração D2)._
 
 ![Execução da pipeline no PR 3 (D3)](../evidencias/etapa6/03-ci-pr-D3.jpg)
 
-*Figura 8 — Execução #8 da pipeline (`ci.yml`) com status `Success` no Pull Request #4 (`fix/extract-function-write-project`, referente à refatoração D3).*
-
+_Figura 8 — Execução #8 da pipeline (`ci.yml`) com status `Success` no Pull Request #4 (`fix/extract-function-write-project`, referente à refatoração D3)._
 
 ---
 
@@ -265,19 +264,19 @@ Após o merge dos três pull requests, a análise foi repetida com a mesma ferra
 arquivos e com a mesma versão do Bun. O resultado: **nenhum problema apontado**, contra cinco na
 linha de base.
 
-| Métrica | Fonte | Antes (`746644b`) | Depois (`433a485`) |
-| --- | --- | :---: | :---: |
-| Problemas apontados (total) | SonarQube for IDE | 5 | **0** |
-| S3776 — complexidade cognitiva | SonarQube for IDE | 1 | **0** |
-| S9382 — `await` em laço | SonarQube for IDE | 4 | **0** |
-| Bugs e vulnerabilidades | SonarQube for IDE | 0 | 0 |
-| Maior complexidade ciclomática por função | ESLint | 12 | **7** |
-| Complexidade de `parseArguments` | ESLint | 12 | **5** |
-| Complexidade de `writeProject` | ESLint | 6 | **2** |
-| Testes aprovados / falhos | Bun 1.4.5 | 8 / 0 | 8 / 0 |
-| Cobertura de linhas, `creator.ts` | Bun 1.4.5 | 74,07% | 75,38% |
-| Cobertura de funções, `creator.ts` | Bun 1.4.5 | 75,00% | 71,43% |
-| Linhas de `cli.ts` + `creator.ts` | — | 209 | 240 |
+| Métrica                                   | Fonte             | Antes (`746644b`) | Depois (`433a485`) |
+| ----------------------------------------- | ----------------- | :---------------: | :----------------: |
+| Problemas apontados (total)               | SonarQube for IDE |         5         |       **0**        |
+| S3776 — complexidade cognitiva            | SonarQube for IDE |         1         |       **0**        |
+| S9382 — `await` em laço                   | SonarQube for IDE |         4         |       **0**        |
+| Bugs e vulnerabilidades                   | SonarQube for IDE |         0         |         0          |
+| Maior complexidade ciclomática por função | ESLint            |        12         |       **7**        |
+| Complexidade de `parseArguments`          | ESLint            |        12         |       **5**        |
+| Complexidade de `writeProject`            | ESLint            |         6         |       **2**        |
+| Testes aprovados / falhos                 | Bun 1.4.5         |       8 / 0       |       8 / 0        |
+| Cobertura de linhas, `creator.ts`         | Bun 1.4.5         |      74,07%       |       75,38%       |
+| Cobertura de funções, `creator.ts`        | Bun 1.4.5         |      75,00%       |       71,43%       |
+| Linhas de `cli.ts` + `creator.ts`         | —                 |        209        |        240         |
 
 ### Leitura dos números
 
@@ -310,11 +309,11 @@ problema apontado foi resolvido.
 
 Os três itens de prioridade alta da etapa 2 foram os atacados, um por pull request:
 
-| Item | Pull request | Situação | O que mudou |
-| :---: | :---: | --- | --- |
-| D1 | #2 | Resolvido | `parseArguments` dividido em três funções, cada uma com uma responsabilidade |
-| D2 | #3 | Resolvido em parte | Constante `HOST_INTEGRATIONS` como fonte única; resta uma mensagem de erro que ainda escreve as opções à mão |
-| D3 | #4 | Resolvido | `writeProject` dividido em `collectTemplateFiles` e `writeTemplateFile` |
+| Item | Pull request | Situação           | O que mudou                                                                                                  |
+| :--: | :----------: | ------------------ | ------------------------------------------------------------------------------------------------------------ |
+|  D1  |      #2      | Resolvido          | `parseArguments` dividido em três funções, cada uma com uma responsabilidade                                 |
+|  D2  |      #3      | Resolvido em parte | Constante `HOST_INTEGRATIONS` como fonte única; resta uma mensagem de erro que ainda escreve as opções à mão |
+|  D3  |      #4      | Resolvido          | `writeProject` dividido em `collectTemplateFiles` e `writeTemplateFile`                                      |
 
 Os demais itens, de prioridade média e baixa, e os quatro defeitos seguem registrados na etapa 2
 para tratamento futuro.
@@ -335,29 +334,28 @@ alteração na suíte: a evidência de que o comportamento externo foi preservad
 
 ## Etapa 8 — Tag da versão final
 
-O código atingiu sua forma final no commit `433a485`, que reúne os três pull requests de
-refatoração; os commits posteriores da `main` são de documentação e não tocam `src/`. O ciclo se
-encerra com a publicação da tag `v2.0.0` sobre a `main` integrada: entre `v1.0.0` e `v2.0.0` está
-exatamente o conjunto de mudanças descrito neste relatório, o que permite reproduzir toda a
-comparação da etapa 7 a partir do repositório.
+O commit `433a485`, usado na análise da etapa 7, já reunia os três pull requests de refatoração.
+A [tag `v2.0.0`](https://github.com/beatrizmenezes2019/hesperia/tree/v2.0.0) marca o
+[commit `a290d3b`](https://github.com/beatrizmenezes2019/hesperia/commit/a290d3b63a0cafac8d0b7b6eaacea8d8acd62199)
+da `main` do fork, que inclui o relatório e as evidências dessa análise.
 
 ---
 
 ## Situação das etapas
 
-| Etapa | Entrega | Responsável | Situação |
-| :---: | --- | --- | --- |
-| 1 | Repositório público e tag `v1.0.0` | Beatriz | Concluída |
-| 2 | Leitura de código e dívida técnica | Beatriz | Concluída |
-| 3 | Análise estática inicial | Beatriz | Concluída |
-| 4 | Pipeline de CI/CD em PRs para `main` ou `release/*` e pushes para `main` e tags `v*`, com testes, subida da aplicação e justificativa da sequência de etapas e da entrega contínua | Werberth | Concluída |
-| 5 | Pull requests de refatoração, um por técnica, aplicados a D1, D2 e D3 | Erick | Concluída |
-| 6 | Execução da pipeline a cada pull request | Erick e Werberth | Concluída |
-| 7 | Nova análise estática e comparação com a linha de base | Beatriz | Concluída |
-| 8 | Tag `v2.0.0` após todas as alterações | Werberth | **Pendente** |
+| Etapa | Entrega                                                                                                                                                                            | Responsável      | Situação  |
+| :---: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------- |
+|   1   | Repositório público e tag `v1.0.0`                                                                                                                                                 | Beatriz          | Concluída |
+|   2   | Leitura de código e dívida técnica                                                                                                                                                 | Beatriz          | Concluída |
+|   3   | Análise estática inicial                                                                                                                                                           | Beatriz          | Concluída |
+|   4   | Pipeline de CI/CD em PRs para `main` ou `release/*` e pushes para `main` e tags `v*`, com testes, subida da aplicação e justificativa da sequência de etapas e da entrega contínua | Werberth         | Concluída |
+|   5   | Pull requests de refatoração, um por técnica, aplicados a D1, D2 e D3                                                                                                              | Erick            | Concluída |
+|   6   | Execução da pipeline a cada pull request                                                                                                                                           | Erick e Werberth | Concluída |
+|   7   | Nova análise estática e comparação com a linha de base                                                                                                                             | Beatriz          | Concluída |
+|   8   | Publicação da tag `v2.0.0` no commit `a290d3b`                                                                                                                                     | Werberth         | Concluída |
 
-**Situação final.** Sete das oito etapas estão concluídas. Resta publicar a tag `v2.0.0` sobre a
-`main` já integrada, encerrando o ciclo aberto em `v1.0.0`.
+**Situação final.** O grupo concluiu as oito etapas da disciplina. As alterações do trabalho
+podem ser consultadas na [comparação entre as tags `v1.0.0` e `v2.0.0`](https://github.com/beatrizmenezes2019/hesperia/compare/v1.0.0...v2.0.0).
 
 ---
 
