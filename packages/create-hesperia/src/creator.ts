@@ -5,7 +5,12 @@ import { fileURLToPath } from "node:url";
 import { elysiaTemplate } from "./templates/elysia.ts";
 import { frontendTemplate } from "./templates/frontend.ts";
 
-export type HostIntegration = "elysia" | "none";
+export const HOST_INTEGRATIONS = ["elysia", "none"] as const;
+export type HostIntegration = (typeof HOST_INTEGRATIONS)[number];
+
+export function isHostIntegration(value: string): value is HostIntegration {
+  return (HOST_INTEGRATIONS as readonly string[]).includes(value);
+}
 
 export interface PreparedProject {
   readonly packageName: string;

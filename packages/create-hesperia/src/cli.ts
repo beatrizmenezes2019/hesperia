@@ -1,13 +1,16 @@
 #!/usr/bin/env bun
 import { createInterface } from "node:readline/promises";
 import {
+  HOST_INTEGRATIONS,
   installDependencies,
+  isHostIntegration,
   prepareProject,
   writeProject,
   type HostIntegration,
 } from "./creator.ts";
 
-const usage = "Usage: bun create hesperia <destination> [--no-install] [--host <elysia|none>]";
+const hostChoicesLabel = HOST_INTEGRATIONS.map((option) => `"${option}"`).join(" or ");
+const usage = `Usage: bun create hesperia <destination> [--no-install] [--host <${HOST_INTEGRATIONS.join("|")}>]`;
 
 interface Options {
   readonly destination: string;
@@ -20,14 +23,17 @@ function parseHostOption(value: string | undefined): HostIntegration {
     throw new Error(`Option --host requires a value: choose "elysia" or "none".\n${usage}`);
   }
 
-  if (value !== "elysia" && value !== "none") {
-    throw new Error(`Unknown host integration "${value}". Choose "elysia" or "none".\n${usage}`);
+  if (!isHostIntegration(value)) {
+    throw new Error(`Unknown host integration "${value}". Choose ${hostChoicesLabel}.\n${usage}`);
   }
 
   return value;
 }
 
-function parseDestinationArgument(argument: string, currentDestination: string | undefined): string {
+function parseDestinationArgument(
+  argument: string,
+  currentDestination: string | undefined,
+): string {
   if (argument.startsWith("-")) {
     throw new Error(`Unknown option: ${argument}\n${usage}`);
   }
