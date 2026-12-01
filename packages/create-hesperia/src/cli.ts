@@ -27,7 +27,10 @@ function parseHostOption(value: string | undefined): HostIntegration {
   return value;
 }
 
-function parseDestinationArgument(argument: string, currentDestination: string | undefined): string {
+function parseDestinationArgument(
+  argument: string,
+  currentDestination: string | undefined,
+): string {
   if (argument.startsWith("-")) {
     throw new Error(`Unknown option: ${argument}\n${usage}`);
   }
