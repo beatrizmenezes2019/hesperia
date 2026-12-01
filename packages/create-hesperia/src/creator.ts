@@ -39,15 +39,13 @@ export async function prepareProject(destination: string): Promise<PreparedProje
   return { packageName: packageNameFor(projectRoot), projectRoot };
 }
 
-/** Write the selected starter without overwriting any files created since preparation. */
-export async function writeProject(
-  project: PreparedProject,
-  hostIntegration: HostIntegration,
-): Promise<void> {
-  const templateFiles = new Map<
-    string,
-    { readonly variant: "frontend" | "elysia"; readonly assetPath: string }
-  >();
+interface TemplateEntry {
+  readonly variant: "frontend" | "elysia";
+  readonly assetPath: string;
+}
+
+function collectTemplateFiles(hostIntegration: HostIntegration): Map<string, TemplateEntry> {
+  const templateFiles = new Map<string, TemplateEntry>();
 
   for (const [relativePath, assetPath] of frontendTemplate) {
     templateFiles.set(relativePath, { variant: "frontend", assetPath });
@@ -59,23 +57,41 @@ export async function writeProject(
     }
   }
 
+  return templateFiles;
+}
+
+async function writeTemplateFile(
+  project: PreparedProject,
+  relativePath: string,
+  template: TemplateEntry,
+): Promise<void> {
+  const filename = join(project.projectRoot, relativePath);
+  const source = join(templateRoot, template.variant, template.assetPath);
+
+  await mkdir(dirname(filename), { recursive: true });
+
+  if (projectNameFiles.has(relativePath)) {
+    const text = await readFile(source, "utf8");
+
+    await writeFile(filename, text.replaceAll(projectNamePlaceholder, project.packageName), {
+      encoding: "utf8",
+      flag: "wx",
+    });
+    return;
+  }
+
+  await copyFile(source, filename, constants.COPYFILE_EXCL);
+}
+
+/** Write the selected starter without overwriting any files created since preparation. */
+export async function writeProject(
+  project: PreparedProject,
+  hostIntegration: HostIntegration,
+): Promise<void> {
+  const templateFiles = collectTemplateFiles(hostIntegration);
+
   for (const [relativePath, template] of templateFiles) {
-    const filename = join(project.projectRoot, relativePath);
-
-    await mkdir(dirname(filename), { recursive: true });
-
-    const source = join(templateRoot, template.variant, template.assetPath);
-
-    if (projectNameFiles.has(relativePath)) {
-      const text = await readFile(source, "utf8");
-
-      await writeFile(filename, text.replaceAll(projectNamePlaceholder, project.packageName), {
-        encoding: "utf8",
-        flag: "wx",
-      });
-    } else {
-      await copyFile(source, filename, constants.COPYFILE_EXCL);
-    }
+    await writeTemplateFile(project, relativePath, template);
   }
 }
 
